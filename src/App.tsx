@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import DestinationList from './components/DestinationList';
 import Header from './components/Header';
 import TripPanel from './components/TripPanel';
@@ -43,6 +44,19 @@ export default function App() {
     setStatus('Trip reset. All stops removed.');
   };
 
+  const handleCopyPostcard = async (text: string) => {
+    let message: string;
+    try {
+      await navigator.clipboard.writeText(text);
+      message = 'Postcard copied.';
+    } catch {
+      message = "Couldn't copy. Select the text and copy it yourself.";
+    }
+    // Clear first, so pressing Copy again announces the same message again.
+    flushSync(() => setStatus(''));
+    setStatus(message);
+  };
+
   return (
     <>
       <a className="skip-link" href="#trip-heading">
@@ -51,7 +65,14 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+          onCopyPostcard={(text) => void handleCopyPostcard(text)}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>

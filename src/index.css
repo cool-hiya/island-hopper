@@ -255,6 +255,41 @@ h2 {
   width: 100%;
 }
 
+.button--wide {
+  width: 100%;
+}
+
+.button--postcard {
+  margin-top: var(--space);
+}
+
+/* Postcard */
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 2px dashed var(--sea);
+  border-radius: var(--radius);
+  background: var(--sand);
+  display: grid;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.postcard__heading {
+  font-size: 1.25rem;
+  color: var(--sea-dark);
+}
+
+.postcard__route {
+  font-weight: 600;
+}
+
+.postcard__emojis {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
 /* Trip panel */
 
 .trip {
