@@ -98,3 +98,38 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+test('write and copy a postcard, keyboard only', async ({ page, context, browserName }) => {
+  if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Write my postcard' })).toHaveCount(0);
+
+  for (const name of ['Nicosia', 'Troodos', 'Paphos']) {
+    await page.getByRole('button', { name: `Add ${name} to My Trip` }).click();
+  }
+  const open = page.getByRole('button', { name: 'Write my postcard' });
+  await open.focus();
+  await page.keyboard.press('Enter');
+
+  const card = page.getByRole('region', { name: 'Greetings from Cyprus!' });
+  await expect(card.getByRole('heading', { name: 'Greetings from Cyprus!' })).toBeVisible();
+  await expect(card.getByText('Nicosia → Troodos → Paphos')).toBeVisible();
+  await expect(card.getByText('3 stops, 0 regrets.')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Copy postcard' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Postcard copied.');
+  // Windows clipboards turn LF into CRLF, so compare with normalised line breaks.
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replace(/\r\n/g, '\n')).toBe(
+    'Greetings from Cyprus!\nNicosia → Troodos → Paphos\n🏙️⛰️🏛️\n3 stops, 0 regrets.',
+  );
+
+  // No horizontal overflow at 320 px.
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.reload();
+  await expect(card).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Write my postcard' })).toBeVisible();
+});
