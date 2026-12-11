@@ -250,9 +250,31 @@ h2 {
   background: #86361a;
 }
 
-.button--reset {
+.button--reset,
+.button--postcard {
   margin-top: var(--space);
   width: 100%;
+}
+
+/* Postcard */
+
+.postcard {
+  margin-top: var(--space);
+  padding: var(--space);
+  border: 2px dashed var(--terracotta);
+  border-radius: 10px;
+  background: var(--sand);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.postcard__heading {
+  font-size: 1.125rem;
+  color: var(--sea-dark);
+}
+
+.postcard__copy {
+  margin-top: 0.75rem;
 }
 
 /* Trip panel */

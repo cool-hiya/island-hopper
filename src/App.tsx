@@ -3,6 +3,7 @@ import DestinationList from './components/DestinationList';
 import Header from './components/Header';
 import TripPanel from './components/TripPanel';
 import { DESTINATIONS, findDestination } from './data/destinations';
+import { postcardText, type Postcard } from './lib/postcard';
 import { loadTrip, saveTrip } from './lib/storage';
 import { addStop, moveStop, removeStop, type Direction, type Trip } from './lib/trip';
 
@@ -14,7 +15,10 @@ function nameOf(id: string): string {
 
 export default function App() {
   const [trip, setTrip] = useState<Trip>(() => loadTrip(KNOWN_IDS));
-  const [status, setStatus] = useState('');
+  const [status, setStatusState] = useState({ message: '', key: 0 });
+
+  // A new key replaces the text node, so a repeated message is announced again.
+  const setStatus = (message: string) => setStatusState(({ key }) => ({ message, key: key + 1 }));
 
   useEffect(() => {
     saveTrip(trip);
@@ -43,6 +47,15 @@ export default function App() {
     setStatus('Trip reset. All stops removed.');
   };
 
+  const handleCopyPostcard = async (postcard: Postcard) => {
+    try {
+      await navigator.clipboard.writeText(postcardText(postcard));
+      setStatus('Postcard copied.');
+    } catch {
+      setStatus("Couldn't copy. Select the text and copy it yourself.");
+    }
+  };
+
   return (
     <>
       <a className="skip-link" href="#trip-heading">
@@ -51,7 +64,14 @@ export default function App() {
       <Header />
       <main className="layout">
         <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
-        <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
+        <TripPanel
+          trip={trip}
+          status={status}
+          onRemove={handleRemove}
+          onMove={handleMove}
+          onReset={handleReset}
+          onCopyPostcard={handleCopyPostcard}
+        />
       </main>
       <footer className="site-footer">
         <p>Island Hopper is a practice app. Your trip is saved only in this browser.</p>
