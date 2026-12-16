@@ -1,0 +1,57 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/arina_busygina/Desktop/ai-course/island-hopper
+
+
+ Test Files  4 passed (4)
+      Tests  51 passed (51)
+   Start at  13:08:23
+   Duration  5.16s (environment 59%, tests 23%, setup 14%, import 3%, transform 1%, worker 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 25 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-Ck2RO-Fk.css    5.51 kB │ gzip:  1.79 kB
+dist/assets/index-D4SuudaZ.js   229.23 kB │ gzip: 71.96 kB
+
+[32m✓ built in 198ms[39m
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 9 tests using 4 workers
+
+  ok 3 [chromium] › tests\e2e\filter.spec.ts:67:1 › the selected choice has its own background, different from a focused one (1.9s)
+  ok 1 [chromium] › tests\e2e\filter.spec.ts:56:1 › filtered-out destinations cannot be reached by Tab (2.3s)
+  ok 2 [chromium] › tests\e2e\filter.spec.ts:26:1 › a reload selects All again and keeps the trip (2.6s)
+  ok 4 [chromium] › tests\e2e\filter.spec.ts:38:1 › every filter works by keyboard only, with visible focus (2.3s)
+  ok 8 [chromium] › tests\e2e\journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (1.8s)
+  ok 5 [chromium] › tests\e2e\filter.spec.ts:80:3 › at 320 CSS pixels wide › all five filters fit and work (2.4s)
+  ok 7 [chromium] › tests\e2e\journey.spec.ts:47:1 › the trip survives a page reload (2.1s)
+  ok 6 [chromium] › tests\e2e\journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (2.7s)
+  ok 9 [chromium] › tests\e2e\journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (1.2s)
+
+  9 passed (10.6s)
