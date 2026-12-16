@@ -255,6 +255,24 @@ h2 {
   width: 100%;
 }
 
+/* Destination filter */
+
+.filters {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button--filter[aria-pressed='true'] {
+  background: var(--sea);
+  color: var(--white);
+}
+
+.button--filter[aria-pressed='true']:hover {
+  background: var(--sea-dark);
+}
+
 /* Trip panel */
 
 .trip {
