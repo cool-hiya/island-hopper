@@ -1,0 +1,5 @@
+- [x] Component and browser tests, seen failing
+- [x] Filter buttons and filtered list
+- [x] Filter styles
+- [x] npm run verify
+- [x] Report, commits, checks
