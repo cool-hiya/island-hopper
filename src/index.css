@@ -255,6 +255,21 @@ h2 {
   width: 100%;
 }
 
+/* Destination filter */
+
+.filter {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter__choice[aria-pressed='true'] {
+  background: var(--terracotta);
+  border-color: var(--terracotta);
+  color: var(--white);
+}
+
 /* Trip panel */
 
 .trip {

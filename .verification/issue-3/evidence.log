@@ -1,0 +1,11 @@
+
+> island-hopper@1.0.0 evidence
+> playwright test -c playwright.evidence.config.ts tests/evidence/issue-3.spec.ts
+
+
+Running 2 tests using 1 worker
+
+  ok 1 [desktop] › tests\evidence\issue-3.spec.ts:3:1 › filter destinations by type (2.2s)
+  ok 2 [small-screen] › tests\evidence\issue-3.spec.ts:3:1 › filter destinations by type (2.2s)
+
+  2 passed (8.2s)
