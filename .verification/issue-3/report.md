@@ -2,7 +2,7 @@
 
 **[Spec: Filter destinations by type](https://github.com/cool-hiya/island-hopper/issues/3)**
 
-Branch `issue-3`. Clarification answered in this session: changing the filter **does not announce** how many destinations are shown.
+Branch `own-pack-issue-3-run-1`. Clarification answered in this session: changing the filter **does not announce** how many destinations are shown.
 
 ## Acceptance criteria
 
@@ -39,7 +39,7 @@ No new dependencies and no new network requests.
 
 - `gh issue view 3 --json number,title,body,url`
 - `npm run verify` on the untouched code: passed (39 unit and component tests, 4 browser tests)
-- `git switch -c issue-3`
+- `git switch -c issue-3`, later renamed to `own-pack-issue-3-run-1`
 - `npm run verify > .verification/issue-3/verify.log 2>&1`: passed; run again after a small test change, passed
 - `npm run evidence -- tests/evidence/issue-3.spec.ts`: passed; run again with reduced motion, because the first screenshots caught a button mid colour fade
 
