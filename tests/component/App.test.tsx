@@ -187,3 +187,138 @@ describe('Island Hopper', () => {
     expect(map.querySelector('.trip-map__route')).toBeInTheDocument();
   });
 });
+
+describe('destination filter', () => {
+  const ALL_SIX = ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa'];
+
+  function filterGroup() {
+    return screen.getByRole('group', { name: 'Filter destinations by type' });
+  }
+
+  function choice(name: string) {
+    return within(filterGroup()).getByRole('button', { name });
+  }
+
+  function shownDestinations() {
+    return within(screen.getByRole('region', { name: 'Destinations' }))
+      .queryAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent);
+  }
+
+  it('offers All, City, Coast, History and Mountains in order, with All selected and six cards shown', () => {
+    setup();
+    const names = within(filterGroup())
+      .getAllByRole('button')
+      .map((button) => button.textContent);
+    expect(names).toEqual(['All', 'City', 'Coast', 'History', 'Mountains']);
+    expect(choice('All')).toHaveAttribute('aria-pressed', 'true');
+    for (const name of ['City', 'Coast', 'History', 'Mountains']) {
+      expect(choice(name)).toHaveAttribute('aria-pressed', 'false');
+    }
+    expect(shownDestinations()).toEqual(ALL_SIX);
+  });
+
+  it('shows only the destinations of the chosen type, in their usual order', async () => {
+    const { user } = setup();
+
+    await user.click(choice('Coast'));
+    expect(shownDestinations()).toEqual(['Larnaca', 'Limassol', 'Ayia Napa']);
+    expect(choice('Coast')).toHaveAttribute('aria-pressed', 'true');
+    expect(choice('All')).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(choice('City'));
+    expect(shownDestinations()).toEqual(['Nicosia']);
+    await user.click(choice('History'));
+    expect(shownDestinations()).toEqual(['Paphos']);
+    await user.click(choice('Mountains'));
+    expect(shownDestinations()).toEqual(['Troodos']);
+  });
+
+  it('removes filtered-out cards from the page entirely', async () => {
+    const { user } = setup();
+    await user.click(choice('Coast'));
+    expect(within(screen.getByRole('region', { name: 'Destinations' })).queryByText('Nicosia')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Add Nicosia to My Trip' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('img', { name: 'City buildings' })).not.toBeInTheDocument();
+  });
+
+  it('shows all six again when All is chosen', async () => {
+    const { user } = setup();
+    await user.click(choice('Mountains'));
+    await user.click(choice('All'));
+    expect(shownDestinations()).toEqual(ALL_SIX);
+    expect(choice('All')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('changes nothing when the selected choice is chosen again', async () => {
+    const { user } = setup();
+    await user.click(choice('Coast'));
+    await user.click(choice('Coast'));
+    expect(shownDestinations()).toEqual(['Larnaca', 'Limassol', 'Ayia Napa']);
+    expect(choice('Coast')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('keeps a hidden destination in My Trip and on the map, and shows it as added again with All', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'Add Nicosia to My Trip' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Added Nicosia to My Trip.');
+
+    await user.click(choice('Coast'));
+    expect(screen.queryByRole('button', { name: 'Nicosia is in My Trip' })).not.toBeInTheDocument();
+    expect(tripStops()).toEqual(['Nicosia']);
+    expect(within(tripRegion()).getByText('1 stop')).toBeInTheDocument();
+    const map = screen.getByTestId('trip-map');
+    expect(map).toHaveAccessibleName('Map of Cyprus showing your trip: Nicosia.');
+    expect(map.querySelector('[data-place="nicosia"] .trip-map__number')).toHaveTextContent('1');
+    // Assumption for the open question: changing the filter leaves the status message alone.
+    expect(screen.getByRole('status')).toHaveTextContent('Added Nicosia to My Trip.');
+
+    await user.click(choice('All'));
+    expect(screen.getByRole('button', { name: 'Nicosia is in My Trip' })).toBeInTheDocument();
+  });
+
+  it('keeps the filter selected after adding a shown destination', async () => {
+    const { user } = setup();
+    await user.click(choice('Coast'));
+    await user.click(screen.getByRole('button', { name: 'Add Larnaca to My Trip' }));
+    expect(tripStops()).toEqual(['Larnaca']);
+    expect(choice('Coast')).toHaveAttribute('aria-pressed', 'true');
+    expect(shownDestinations()).toEqual(['Larnaca', 'Limassol', 'Ayia Napa']);
+  });
+
+  it('keeps the filter selected after removing a stop or resetting the trip', async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole('button', { name: 'Add Paphos to My Trip' }));
+    await user.click(screen.getByRole('button', { name: 'Add Troodos to My Trip' }));
+    await user.click(choice('Coast'));
+
+    await user.click(screen.getByRole('button', { name: 'Remove Paphos from My Trip' }));
+    expect(tripStops()).toEqual(['Troodos']);
+    expect(choice('Coast')).toHaveAttribute('aria-pressed', 'true');
+    expect(shownDestinations()).toEqual(['Larnaca', 'Limassol', 'Ayia Napa']);
+
+    await user.click(screen.getByRole('button', { name: 'Reset trip' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, reset trip' }));
+    expect(tripStops()).toEqual([]);
+    expect(choice('Coast')).toHaveAttribute('aria-pressed', 'true');
+    expect(shownDestinations()).toEqual(['Larnaca', 'Limassol', 'Ayia Napa']);
+  });
+
+  it('does not save the filter between visits', async () => {
+    const first = setup();
+    await first.user.click(choice('Coast'));
+    expect(Object.keys(localStorage)).toEqual([TRIP_STORAGE_KEY]);
+  });
+
+  it('can be operated with the keyboard', async () => {
+    const { user } = setup();
+    choice('Mountains').focus();
+    await user.keyboard('{Enter}');
+    expect(shownDestinations()).toEqual(['Troodos']);
+    expect(choice('Mountains')).toHaveFocus();
+    choice('City').focus();
+    await user.keyboard(' ');
+    expect(shownDestinations()).toEqual(['Nicosia']);
+  });
+});
+
