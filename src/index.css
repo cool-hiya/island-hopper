@@ -129,6 +129,27 @@ h2 {
   color: var(--sea-dark);
 }
 
+/* Destination filter */
+
+.filter {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.button.filter__button--selected,
+.button.filter__button--selected:hover {
+  background: var(--sea-dark);
+  border-color: var(--sea-dark);
+  color: var(--white);
+}
+
+/* Selected is a filled background; focus is an outline with a gap, so the two read differently. */
+.filter__button:focus-visible {
+  outline-offset: 3px;
+}
+
 /* Destination cards */
 
 .destinations__grid {

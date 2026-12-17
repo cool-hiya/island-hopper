@@ -98,3 +98,68 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+const TYPES: Record<string, string[]> = {
+  City: ['Nicosia'],
+  Coast: ['Larnaca', 'Limassol', 'Ayia Napa'],
+  History: ['Paphos'],
+  Mountains: ['Troodos'],
+};
+const ALL_NAMES = ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa'];
+
+function destinationNames(page: Page) {
+  return page.getByRole('region', { name: 'Destinations' }).getByRole('heading', { level: 3 });
+}
+
+async function expectShown(page: Page, names: string[]) {
+  await expect(destinationNames(page)).toHaveText(names);
+}
+
+test('the filter resets to All on reload, and the trip is kept', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Add Nicosia to My Trip' }).click();
+  await page.getByRole('button', { name: 'Coast', exact: true }).click();
+  await expectShown(page, TYPES.Coast);
+  await expect(page.getByRole('button', { name: 'Coast', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expectStops(page, ['Nicosia']);
+
+  await page.reload();
+
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expectShown(page, ALL_NAMES);
+  await expectStops(page, ['Nicosia']);
+  await expect(page.getByRole('button', { name: 'Nicosia is in My Trip' })).toBeVisible();
+});
+
+test('every filter choice works with the keyboard only', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'All', exact: true }).focus();
+  for (const [type, names] of Object.entries(TYPES)) {
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', { name: type, exact: true })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expectShown(page, names);
+    await expect(page.getByRole('button', { name: type, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.getByRole('button', { name: 'All', exact: true }).focus();
+  await page.keyboard.press('Space');
+  await expectShown(page, ALL_NAMES);
+});
+
+test.describe('filter at 320 CSS pixels wide', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('all five choices fit without horizontal scrolling and each works', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    for (const name of ['All', 'City', 'Coast', 'History', 'Mountains']) {
+      const choice = page.getByRole('button', { name, exact: true });
+      await choice.scrollIntoViewIfNeeded();
+      await expect(choice).toBeInViewport({ ratio: 1 });
+      await choice.click();
+      await expect(choice).toHaveAttribute('aria-pressed', 'true');
+      await expectShown(page, name === 'All' ? ALL_NAMES : TYPES[name]);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  });
+});
