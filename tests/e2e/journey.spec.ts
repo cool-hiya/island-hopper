@@ -98,3 +98,60 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+async function expectFilterWorksByKeyboard(page: Page) {
+  const group = page.getByRole('group', { name: 'Filter destinations by type' });
+  const cards = page.getByRole('region', { name: 'Destinations' }).getByRole('heading', { level: 3 });
+  const expected: Record<string, string[]> = {
+    All: ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa'],
+    City: ['Nicosia'],
+    Coast: ['Larnaca', 'Limassol', 'Ayia Napa'],
+    History: ['Paphos'],
+    Mountains: ['Troodos'],
+  };
+
+  await expect(group.getByRole('button')).toHaveText(Object.keys(expected));
+  await group.getByRole('button', { name: 'All' }).focus();
+  for (const name of Object.keys(expected)) {
+    const button = group.getByRole('button', { name });
+    await expect(button).toBeFocused();
+    await expect(button).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
+    await expect(cards).toHaveText(expected[name]);
+    await page.keyboard.press('Tab');
+  }
+}
+
+test('the destination filter works with the keyboard only', async ({ page }) => {
+  await page.goto('/');
+  await expectFilterWorksByKeyboard(page);
+});
+
+test('the filter resets on reload while the trip stays', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Add Paphos to My Trip' }).click();
+  await page.getByRole('button', { name: 'Coast' }).click();
+  await expect(page.getByRole('button', { name: 'Coast' })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('region', { name: 'Destinations' }).getByRole('heading', { level: 3 })).toHaveCount(6);
+  await expectStops(page, ['Paphos']);
+});
+
+test.describe('the filter at 320 CSS pixels wide', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('all five choices fit without horizontal scrolling and work by keyboard', async ({ page }) => {
+    await page.goto('/');
+    const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(320);
+    const group = page.getByRole('group', { name: 'Filter destinations by type' });
+    for (const button of await group.getByRole('button').all()) {
+      await expect(button).toBeInViewport();
+    }
+    await expectFilterWorksByKeyboard(page);
+  });
+});
