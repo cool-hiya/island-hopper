@@ -19,6 +19,9 @@ function slug(text: string) {
 const CAPTION_ID = 'evidence-caption';
 const HIGHLIGHT_ATTRIBUTE = 'data-evidence-highlight';
 
+// How long each caption, highlight and screenshot stays on screen, so a person can follow the video (milliseconds).
+const HOLD_MS = 1500;
+
 type Evidence = {
   /** Saves a full-page screenshot as screenshots/<name>-<desktop|small-screen>.png. */
   shot: (name: string) => Promise<void>;
@@ -51,6 +54,7 @@ export const test = base.extend<Evidence>({
       await pinCaption('absolute');
       await page.screenshot({ path: path.join(folder, `${slug(name)}-${testInfo.project.name}.png`), fullPage: true });
       await pinCaption('fixed');
+      await page.waitForTimeout(HOLD_MS);
     });
   },
 
@@ -81,6 +85,7 @@ export const test = base.extend<Evidence>({
         },
         { id: CAPTION_ID, text },
       );
+      if (text) await page.waitForTimeout(HOLD_MS);
     });
   },
 
@@ -99,6 +104,7 @@ export const test = base.extend<Evidence>({
         (element as HTMLElement).style.outlineOffset = '3px';
         element.setAttribute(attribute, '');
       }, HIGHLIGHT_ATTRIBUTE);
+      await page.waitForTimeout(HOLD_MS);
     });
   },
 

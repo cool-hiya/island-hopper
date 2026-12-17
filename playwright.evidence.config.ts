@@ -11,6 +11,7 @@ const port = 4173;
 export default defineConfig({
   testDir: './tests/evidence',
   outputDir: './test-results/evidence',
+  timeout: 120_000,
   workers: 1,
   retries: 0,
   reporter: 'list',
