@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import DestinationList from './components/DestinationList';
 import Header from './components/Header';
 import TripPanel from './components/TripPanel';
-import { DESTINATIONS, findDestination } from './data/destinations';
+import { DESTINATIONS, findDestination, type DestinationFilter } from './data/destinations';
 import { loadTrip, saveTrip } from './lib/storage';
 import { addStop, moveStop, removeStop, type Direction, type Trip } from './lib/trip';
 
@@ -15,6 +15,7 @@ function nameOf(id: string): string {
 export default function App() {
   const [trip, setTrip] = useState<Trip>(() => loadTrip(KNOWN_IDS));
   const [status, setStatus] = useState('');
+  const [filter, setFilter] = useState<DestinationFilter>('All');
 
   useEffect(() => {
     saveTrip(trip);
@@ -50,7 +51,12 @@ export default function App() {
       </a>
       <Header />
       <main className="layout">
-        <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
+        <DestinationList
+          destinations={DESTINATIONS} trip={trip}
+          filter={filter}
+          onFilterChange={setFilter}
+          onAdd={handleAdd}
+        />
         <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
       </main>
       <footer className="site-footer">

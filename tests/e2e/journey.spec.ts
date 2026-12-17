@@ -98,3 +98,65 @@ test.describe('at 320 CSS pixels wide', () => {
     await expectStops(page, ['Paphos', 'Ayia Napa']);
   });
 });
+
+function filterButton(page: Page, name: string) {
+  return page.getByRole('group', { name: 'Filter destinations by type' }).getByRole('button', { name });
+}
+
+async function expectShown(page: Page, names: string[]) {
+  const headings = page.getByRole('region', { name: 'Destinations' }).getByRole('heading', { level: 3 });
+  await expect(headings).toHaveText(names);
+}
+
+test('filter: a reload goes back to All and keeps the trip', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Add Nicosia to My Trip' }).click();
+  await filterButton(page, 'Coast').click();
+  await expectShown(page, ['Larnaca', 'Limassol', 'Ayia Napa']);
+  await expect(trip(page).getByText('1 stop')).toBeVisible();
+
+  await page.reload();
+
+  await expect(filterButton(page, 'All')).toHaveAttribute('aria-pressed', 'true');
+  await expectShown(page, ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa']);
+  await expectStops(page, ['Nicosia']);
+});
+
+async function chooseEveryFilterWithKeyboard(page: Page) {
+  await page.goto('/');
+  await filterButton(page, 'All').focus();
+  const expected: [string, string[]][] = [
+    ['City', ['Nicosia']],
+    ['Coast', ['Larnaca', 'Limassol', 'Ayia Napa']],
+    ['History', ['Paphos']],
+    ['Mountains', ['Troodos']],
+  ];
+  for (const [name, names] of expected) {
+    await page.keyboard.press('Tab');
+    await expect(filterButton(page, name)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(filterButton(page, name)).toHaveAttribute('aria-pressed', 'true');
+    await expectShown(page, names);
+  }
+  await filterButton(page, 'All').focus();
+  await page.keyboard.press('Space');
+  await expect(filterButton(page, 'All')).toHaveAttribute('aria-pressed', 'true');
+  await expectShown(page, ['Nicosia', 'Larnaca', 'Limassol', 'Paphos', 'Troodos', 'Ayia Napa']);
+}
+
+test('filter: every choice works with the keyboard only', async ({ page }) => {
+  await chooseEveryFilterWithKeyboard(page);
+});
+
+test.describe('filter at 320 CSS pixels wide', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  test('all five choices fit without horizontal scrolling and work', async ({ page }) => {
+    await chooseEveryFilterWithKeyboard(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    for (const name of ['All', 'City', 'Coast', 'History', 'Mountains']) {
+      await filterButton(page, name).scrollIntoViewIfNeeded();
+      await expect(filterButton(page, name)).toBeInViewport();
+    }
+  });
+});

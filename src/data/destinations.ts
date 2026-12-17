@@ -1,5 +1,9 @@
 export type Category = 'City' | 'Coast' | 'History' | 'Mountains';
 
+/** The filter choices offered above the destination list, in display order. */
+export const FILTERS = ['All', 'City', 'Coast', 'History', 'Mountains'] as const;
+export type DestinationFilter = (typeof FILTERS)[number];
+
 export interface Destination {
   /** Stable identifier used for persistence. Never change an existing ID. */
   id: string;
