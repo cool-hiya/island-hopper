@@ -1,0 +1,55 @@
+
+> island-hopper@1.0.0 verify
+> npm run lint && npm run typecheck && npm run test && npm run build && npm run test:e2e
+
+
+> island-hopper@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> island-hopper@1.0.0 typecheck
+> tsc -b
+
+
+> island-hopper@1.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/arina_busygina/Desktop/ai-course/island-hopper
+
+
+ Test Files  3 passed (3)
+      Tests  50 passed (50)
+   Start at  09:19:10
+   Duration  4.66s (tests 50%, environment 39%, setup 8%, transform 2%, import 1%)
+
+
+> island-hopper@1.0.0 build
+> vite build
+
+[36mvite v8.4.0 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 26 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.67 kB │ gzip:  0.42 kB
+dist/assets/index-BNZpNPcp.css    5.73 kB │ gzip:  1.79 kB
+dist/assets/index-D0xUEL9I.js   229.39 kB │ gzip: 72.01 kB
+
+[32m✓ built in 130ms[39m
+
+> island-hopper@1.0.0 test:e2e
+> playwright test
+
+
+Running 7 tests using 4 workers
+
+  ok 4 [chromium] › tests\e2e\journey.spec.ts:47:1 › the trip survives a page reload (1.2s)
+  ok 2 [chromium] › tests\e2e\journey.spec.ts:61:1 › the trip can be built and reordered with the keyboard only (1.3s)
+  ok 1 [chromium] › tests\e2e\journey.spec.ts:86:3 › at 320 CSS pixels wide › has no horizontal scrolling and all controls remain usable (1.6s)
+  ok 3 [chromium] › tests\e2e\journey.spec.ts:17:1 › plan, reorder, remove and reset a trip (1.8s)
+  ok 6 [chromium] › tests\e2e\journey.spec.ts:128:1 › every filter choice works with the keyboard only (909ms)
+  ok 5 [chromium] › tests\e2e\journey.spec.ts:115:1 › a reload resets the filter to All and keeps the trip (972ms)
+  ok 7 [chromium] › tests\e2e\journey.spec.ts:153:3 › the filter at 320 CSS pixels wide › all five choices fit without horizontal scrolling and each one works (1.2s)
+
+  7 passed (6.4s)
