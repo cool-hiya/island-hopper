@@ -129,6 +129,38 @@ h2 {
   color: var(--sea-dark);
 }
 
+/* Destination filter */
+
+.filter {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter__button {
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--sea);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--sea-dark);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter__button:hover {
+  background: var(--sea-light);
+}
+
+.filter__button--selected,
+.filter__button--selected:hover {
+  background: var(--sea-dark);
+  border-color: var(--sea-dark);
+  color: var(--white);
+}
+
 /* Destination cards */
 
 .destinations__grid {
