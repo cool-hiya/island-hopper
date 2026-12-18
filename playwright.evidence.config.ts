@@ -18,6 +18,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${port}`,
     browserName: 'chromium',
+    // Slow every browser action down so a person can follow clicks and typing in the video.
+    launchOptions: { slowMo: 500 },
   },
   projects: [
     {
