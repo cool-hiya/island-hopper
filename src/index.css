@@ -255,6 +255,25 @@ h2 {
   width: 100%;
 }
 
+/* Category filter */
+
+.filter {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Chosen is shown by the fill; focus is shown by the outline, so the two never look the same. */
+.filter__option[aria-pressed='true'] {
+  background: var(--sea);
+  color: var(--white);
+}
+
+.filter__option[aria-pressed='true']:hover {
+  background: var(--sea-dark);
+}
+
 /* Trip panel */
 
 .trip {

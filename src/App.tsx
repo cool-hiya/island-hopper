@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
+import CategoryFilter from './components/CategoryFilter';
 import DestinationList from './components/DestinationList';
 import Header from './components/Header';
 import TripPanel from './components/TripPanel';
 import { DESTINATIONS, findDestination } from './data/destinations';
+import { filterDestinations, formatFilterStatus, type CategoryChoice } from './lib/filter';
 import { loadTrip, saveTrip } from './lib/storage';
 import { addStop, moveStop, removeStop, type Direction, type Trip } from './lib/trip';
 
@@ -15,6 +17,8 @@ function nameOf(id: string): string {
 export default function App() {
   const [trip, setTrip] = useState<Trip>(() => loadTrip(KNOWN_IDS));
   const [status, setStatus] = useState('');
+  // Deliberately not saved: a reload goes back to All.
+  const [category, setCategory] = useState<CategoryChoice>('All');
 
   useEffect(() => {
     saveTrip(trip);
@@ -43,6 +47,12 @@ export default function App() {
     setStatus('Trip reset. All stops removed.');
   };
 
+  const handleChooseCategory = (choice: CategoryChoice) => {
+    if (choice === category) return;
+    setCategory(choice);
+    setStatus(formatFilterStatus(choice, filterDestinations(DESTINATIONS, choice).length));
+  };
+
   return (
     <>
       <a className="skip-link" href="#trip-heading">
@@ -50,7 +60,9 @@ export default function App() {
       </a>
       <Header />
       <main className="layout">
-        <DestinationList destinations={DESTINATIONS} trip={trip} onAdd={handleAdd} />
+        <DestinationList destinations={filterDestinations(DESTINATIONS, category)} trip={trip} onAdd={handleAdd}>
+          <CategoryFilter chosen={category} onChoose={handleChooseCategory} />
+        </DestinationList>
         <TripPanel trip={trip} status={status} onRemove={handleRemove} onMove={handleMove} onReset={handleReset} />
       </main>
       <footer className="site-footer">
